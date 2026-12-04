@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { useAuth } from '../lib/AuthContext.jsx'
 import { filterTasksBySegment } from '../lib/taskFilters.js'
 import { exportRowsToCsv } from '../lib/exportCsv.js'
 import './EntityPage.css'
@@ -10,22 +11,24 @@ const SEGMENTS = [
   { id: 'due_this_week', label: 'Due This Week' }
 ]
 
-const EMPTY_FORM = {
-  id: null,
-  name: '',
-  description: '',
-  due_date: '',
-  priority: 'medium',
-  status: 'pending',
-  owner: 'Unassigned',
-  person_id: '',
-  company_id: '',
-  opportunity_id: '',
-  event_id: '',
-  case_id: ''
-}
-
 function TasksPage({ onSelectTask }) {
+  const { user } = useAuth()
+  const defaultOwner = user?.email?.split('@')[0] || 'Unassigned'
+
+  const EMPTY_FORM = {
+    id: null,
+    name: '',
+    description: '',
+    due_date: '',
+    priority: 'medium',
+    status: 'pending',
+    owner: defaultOwner,
+    person_id: '',
+    company_id: '',
+    opportunity_id: '',
+    event_id: '',
+    case_id: ''
+  }
   const [tasks, setTasks] = useState([])
   const [companies, setCompanies] = useState([])
   const [people, setPeople] = useState([])
@@ -67,7 +70,7 @@ function TasksPage({ onSelectTask }) {
       supabase.from('companies').select('id, name').order('name'),
       supabase.from('people').select('id, full_name').order('full_name'),
       supabase.from('opportunities').select('id, name').order('name'),
-      supabase.from('events').select('id, event_type, event_date').order('event_date', { ascending: false }),
+      supabase.from('events').select('id, event_type, event_date, companies(name)').order('event_date', { ascending: false }),
       supabase.from('cases').select('id, name').order('name')
     ])
     setCompanies(companyData || [])
@@ -310,7 +313,7 @@ function TasksPage({ onSelectTask }) {
                 <option value="">— None —</option>
                 {events.map((ev) => (
                   <option key={ev.id} value={ev.id}>
-                    {ev.event_type || 'Event'} — {new Date(ev.event_date).toLocaleDateString()}
+                    {ev.event_type || 'Event'} — {ev.companies?.name || ''} — {new Date(ev.event_date).toLocaleDateString()}
                   </option>
                 ))}
               </select>

@@ -3,6 +3,16 @@ import { supabase } from '../lib/supabaseClient'
 import NotesPanel from '../components/NotesPanel.jsx'
 import './DetailPage.css'
 
+const EVENT_TYPES = [
+  'Discovery Call',
+  'Follow-up Call',
+  'Meeting',
+  'Demo',
+  'Conference',
+  'Outreach',
+  'Other'
+]
+
 function toLocalDatetimeInputValue(isoString) {
   if (!isoString) return ''
   const d = new Date(isoString)
@@ -170,11 +180,18 @@ function EventDetailPage({ eventId, onBack, onNavigate }) {
           <div className="form-grid">
             <label>
               Type
-              <input
-                placeholder="e.g. Meeting, Call, Conference"
-                value={editForm.event_type}
+              <select
+                value={editForm.event_type || ''}
                 onChange={(e) => setEditForm({ ...editForm, event_type: e.target.value })}
-              />
+              >
+                <option value="">— Select —</option>
+                {editForm.event_type && !EVENT_TYPES.includes(editForm.event_type) && (
+                  <option value={editForm.event_type}>{editForm.event_type} (Legacy Value)</option>
+                )}
+                {EVENT_TYPES.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
             </label>
             <label>
               Date &amp; Time *
