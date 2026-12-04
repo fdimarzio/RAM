@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { useAuth } from '../lib/AuthContext.jsx'
 
 function NotesPanel({ entityType, entityId }) {
+  const { user } = useAuth()
+  const defaultAuthor = user?.email?.split('@')[0] || 'Unassigned'
+
   const [notes, setNotes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [draft, setDraft] = useState('')
-  const [author, setAuthor] = useState('Unassigned')
+  const [author, setAuthor] = useState(defaultAuthor)
   const [saving, setSaving] = useState(false)
 
   async function loadNotes() {

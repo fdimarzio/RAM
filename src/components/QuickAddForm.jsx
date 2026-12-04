@@ -1,12 +1,23 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { useAuth } from '../lib/AuthContext.jsx'
 
-// Pre-fills the company_id or person_id based on where it's launched from.
-// linkField is 'company_id' or 'person_id'; linkValue is that record's id.
+const EVENT_TYPES = [
+  'Discovery Call',
+  'Follow-up Call',
+  'Meeting',
+  'Demo',
+  'Conference',
+  'Outreach',
+  'Other'
+]
+
 function QuickAddForm({ entityType, linkField, linkValue, onDone, onCancel }) {
+  const { user } = useAuth()
+  const defaultOwner = user?.email?.split('@')[0] || 'Unassigned'
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
-  const [fields, setFields] = useState(() => defaultFields(entityType))
+  const [fields, setFields] = useState(() => defaultFields(entityType, defaultOwner))
 
   function update(key, value) {
     setFields((prev) => ({ ...prev, [key]: value }))
@@ -61,12 +72,12 @@ function tableFor(entityType) {
   )
 }
 
-function defaultFields(entityType) {
+function defaultFields(entityType, defaultOwner) {
   switch (entityType) {
     case 'opportunity':
       return { name: '', opportunity_type: '', stage: 'new', status: 'open' }
     case 'task':
-      return { name: '', due_date: '', priority: 'medium', status: 'pending', owner: 'Unassigned' }
+      return { name: '', due_date: '', priority: 'medium', status: 'pending', owner: defaultOwner || 'Unassigned' }
     case 'case':
       return { name: '', case_type: '', status: 'open' }
     case 'event':
@@ -177,11 +188,18 @@ function renderFields(entityType, fields, update) {
         <div className="form-grid">
           <label>
             Type
-            <input
-              placeholder="e.g. Meeting, Call"
-              value={fields.event_type}
+            <select
+              value={fields.event_type || ''}
               onChange={(e) => update('event_type', e.target.value)}
-            />
+            >
+              <option value="">— Select —</option>
+              {fields.event_type && !EVENT_TYPES.includes(fields.event_type) && (
+                <option value={fields.event_type}>{fields.event_type} (Legacy Value)</option>
+              )}
+              {EVENT_TYPES.map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
           </label>
           <label>
             Date &amp; Time *

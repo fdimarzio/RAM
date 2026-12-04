@@ -3,6 +3,16 @@ import { supabase } from '../lib/supabaseClient'
 import { exportRowsToCsv } from '../lib/exportCsv.js'
 import './EntityPage.css'
 
+const EVENT_TYPES = [
+  'Discovery Call',
+  'Follow-up Call',
+  'Meeting',
+  'Demo',
+  'Conference',
+  'Outreach',
+  'Other'
+]
+
 const EMPTY_FORM = {
   id: null,
   event_type: '',
@@ -220,11 +230,18 @@ function EventsPage({ onSelectEvent }) {
           <div className="form-grid">
             <label>
               Type
-              <input
-                placeholder="e.g. Meeting, Call, Conference"
+              <select
                 value={form.event_type || ''}
                 onChange={(e) => setForm({ ...form, event_type: e.target.value })}
-              />
+              >
+                <option value="">— Select —</option>
+                {form.event_type && !EVENT_TYPES.includes(form.event_type) && (
+                  <option value={form.event_type}>{form.event_type} (Legacy Value)</option>
+                )}
+                {EVENT_TYPES.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
             </label>
             <label>
               Date &amp; Time *
